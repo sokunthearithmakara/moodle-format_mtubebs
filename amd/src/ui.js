@@ -610,19 +610,18 @@ export const renderSectionContent = async(sectioninfo, forceupdate = false) => {
     sectioninfo.updatesection = window.MTubeBs.updatesection;
     dispatchEvent('section:change', sectioninfo);
 
-    // Get section html.
+    // Get section html. A value that is not a whole number is left out, so the service uses its default.
+    const args = {courseid};
+    [['sectionid', sectionid], ['sectionnum', section], ['cmid', sectioninfo.cmid]].forEach(([name, value]) => {
+        if (value !== null && value !== '' && Number.isInteger(Number(value))) {
+            args[name] = Number(value);
+        }
+    });
     let content;
     try {
         content = await callWebservice([{
             methodname: 'format_mtubebs_get_section_html',
-            args: {
-                data: JSON.stringify({
-                    courseid: courseid,
-                    sectionid: sectionid,
-                    sectionnum: section,
-                    cmid: sectioninfo.cmid,
-                }),
-            },
+            args,
         }]);
     } catch (e) {
         notifyError(e);
@@ -700,9 +699,7 @@ const getSidemenu = async() => {
         sidemenu = await callWebservice([{
             methodname: 'format_mtubebs_get_content_html',
             args: {
-                data: JSON.stringify({
-                    courseid: M.cfg.courseId,
-                }),
+                courseid: M.cfg.courseId,
             },
         }]);
     } catch (e) {

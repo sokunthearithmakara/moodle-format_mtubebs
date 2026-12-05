@@ -107,7 +107,7 @@ final class section0_state_test extends \advanced_testcase {
      */
     protected function get_state(int $courseid, int $sectionnum): string {
         get_fast_modinfo($courseid, 0, true);
-        $result = get_section_html::execute(json_encode(['courseid' => $courseid, 'sectionnum' => $sectionnum]));
+        $result = get_section_html::execute($courseid, 0, $sectionnum);
         return json_decode($result['data'])->section0state;
     }
 }

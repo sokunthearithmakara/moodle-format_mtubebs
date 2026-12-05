@@ -75,9 +75,7 @@ const fetchSearchableCms = async(courseid) => {
 
     const cms = await callWebservice([{
         methodname: 'format_mtubebs_get_cms',
-        args: {
-            data: JSON.stringify({courseid}),
-        },
+        args: {courseid},
     }]);
 
     if (!cms?.data) {

@@ -37,24 +37,23 @@ class get_cms extends external_api {
      */
     public static function execute_parameters(): external_function_parameters {
         return new external_function_parameters([
-            'data' => new external_value(PARAM_RAW, 'The data of the response'),
+            'courseid' => new external_value(PARAM_INT, 'Course id'),
         ]);
     }
 
     /**
      * Implementation of web service format_mtubebs
      *
-     * @param string $data The data of the response
+     * @param int $courseid Course id.
      * @return array
      */
-    public static function execute($data) {
+    public static function execute($courseid) {
         global $CFG, $OUTPUT;
         // Parameter validation.
         $params = self::validate_parameters(self::execute_parameters(), [
-            'data' => $data,
+            'courseid' => $courseid,
         ]);
-        $data = json_decode($data);
-        $courseid = $data->courseid;
+        $courseid = $params['courseid'];
         $context = \context_course::instance($courseid);
         self::validate_context($context);
         require_course_login($courseid);

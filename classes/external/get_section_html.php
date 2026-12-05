@@ -40,27 +40,35 @@ class get_section_html extends external_api {
      */
     public static function execute_parameters(): external_function_parameters {
         return new external_function_parameters([
-            'data' => new external_value(PARAM_RAW, 'The data of the response'),
+            'courseid' => new external_value(PARAM_INT, 'Course id'),
+            'sectionid' => new external_value(PARAM_INT, 'Section id, 0 to use the section number', VALUE_DEFAULT, 0),
+            'sectionnum' => new external_value(PARAM_INT, 'Section number, -1 for none', VALUE_DEFAULT, -1),
+            'cmid' => new external_value(PARAM_INT, 'Show the section of this activity instead, 0 for none', VALUE_DEFAULT, 0),
         ]);
     }
 
     /**
      * Implementation of web service format_mtubebs
      *
-     * @param string $data The data of the response
+     * @param int $courseid Course id.
+     * @param int $sectionid Section id, 0 to use the section number.
+     * @param int $sectionnum Section number, -1 for none.
+     * @param int $cmid Show the section of this activity instead, 0 for none.
      * @return array
      */
-    public static function execute($data) {
+    public static function execute($courseid, $sectionid = 0, $sectionnum = -1, $cmid = 0) {
         global $CFG, $PAGE, $OUTPUT;
         // Parameter validation.
         $params = self::validate_parameters(self::execute_parameters(), [
-            'data' => $data,
+            'courseid' => $courseid,
+            'sectionid' => $sectionid,
+            'sectionnum' => $sectionnum,
+            'cmid' => $cmid,
         ]);
-        $data = json_decode($data);
-        $courseid = $data->courseid;
-        $sectionnum = isset($data->sectionnum) ? (int) $data->sectionnum : -1;
-        $sectionid = (int) ($data->sectionid ?? 0);
-        $cmid = (int) ($data->cmid ?? 0);
+        $courseid = $params['courseid'];
+        $sectionid = $params['sectionid'];
+        $sectionnum = $params['sectionnum'];
+        $cmid = $params['cmid'];
         $context = \context_course::instance($courseid);
         self::validate_context($context);
         require_course_login($courseid);
