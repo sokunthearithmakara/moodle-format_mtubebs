@@ -158,6 +158,10 @@ export const init = async() => {
                         <i class="fa fa-times"></i></button>
                     </div>`);
 
+        // Created on hover, so a tooltip disposed on click comes back on the next hover.
+        const header = root.find('.modal-header');
+        header.tooltip({selector: '[data-bs-toggle="tooltip"]', trigger: 'hover', placement: 'top'});
+
         // The core/modal module shows a spinner for ModalForm because it hands setBody a pending
         // promise. DynamicForm renders into a container we own, and its load() leaves that
         // container untouched until the web service returns - so on a form this size the
@@ -304,7 +308,11 @@ export const init = async() => {
 
         root.on(ModalEvents.hidden, function() {
             elems.pageprogress.hide();
-            // Remove tooltip.
+            try {
+                header.tooltip('dispose');
+            } catch (e) {
+                // No tooltip to dispose.
+            }
             $('.tooltip').remove();
             root.off('.coursecontacts');
             modal.destroy();
