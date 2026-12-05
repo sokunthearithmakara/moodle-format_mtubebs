@@ -81,13 +81,15 @@ class set_course_image extends external_api {
             throw new moodle_exception('courseimageuploaderror', 'format_mtubebs');
         }
 
+        // Only the image types that the site accepts for course overview files, with content of the type named.
+        $accepted = format_mtubebs_course_image_accepted_extensions($params['courseid']);
         $util = new filetypes_util();
-        if (!$util->is_allowed_file_type($filename, format_mtubebs_course_image_allowed_extensions())) {
+        if (!$accepted || !$util->is_allowed_file_type($filename, $accepted)) {
             throw new moodle_exception('courseimageuploaderror', 'format_mtubebs');
         }
 
         $content = base64_decode($params['filecontent'], true);
-        if ($content === false || $content === '') {
+        if ($content === false || $content === '' || !format_mtubebs_course_image_content_matches($filename, $content)) {
             throw new moodle_exception('courseimageuploaderror', 'format_mtubebs');
         }
 

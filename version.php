@@ -27,7 +27,8 @@ defined('MOODLE_INTERNAL') || die();
 $plugin->component    = 'format_mtubebs';
 $plugin->release      = '1.0';
 $plugin->version      = 2026112400; // Version-release date (YYYYMMDDXX).
-$plugin->requires     = 2025090300; // Moodle 5.1.
+$plugin->requires     = 2025100600; // Moodle 5.1.
+$plugin->supported    = [501, 503];
 $plugin->maturity     = MATURITY_STABLE;
 $plugin->dependencies = [
     'mod_interactivevideo' => 2026111000,

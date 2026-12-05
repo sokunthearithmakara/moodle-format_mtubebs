@@ -317,7 +317,7 @@ if (!$PAGE->user_is_editing()) {
         $PAGE->requires->js_call_amd(
             'format_mtubebs/features/course_image',
             'init',
-            [$course->id]
+            [$course->id, format_mtubebs_course_image_accepted_extensions($course->id)]
         );
     }
 } else {

@@ -29,8 +29,6 @@ import {blobToBase64, getExtension, prepareUploadPayload} from 'format_mtubebs/f
 
 const MAX_EDGE = 1920;
 const MAX_UPLOAD_BYTES = 8388608; // 8 MiB raw file before base64 (~11 MiB JSON payload).
-const ACCEPT = '.gif,.jpe,.jpeg,.jpg,.png,.svg,.svgz,.webp';
-const ALLOWED_EXTENSIONS = ['gif', 'jpe', 'jpeg', 'jpg', 'png', 'svg', 'svgz', 'webp'];
 
 /**
  * Update all course image elements on the page.
@@ -74,11 +72,18 @@ const uploadCourseImage = async(courseid, blob, filename) => {
  * Initialise course image editing controls.
  *
  * @param {number} courseid
+ * @param {string[]} accepted File extensions with their leading dot that the site accepts for the course image.
  */
-export const init = (courseid) => {
+export const init = (courseid, accepted) => {
+    if (!accepted.length) {
+        // The site allows no course image of a web image type.
+        document.querySelectorAll('[data-action="edit-course-image"]').forEach((button) => button.remove());
+        return;
+    }
+    const extensions = accepted.map((extension) => extension.replace(/^\./, ''));
     const fileInput = document.createElement('input');
     fileInput.type = 'file';
-    fileInput.accept = ACCEPT;
+    fileInput.accept = accepted.join(',');
     fileInput.classList.add('visually-hidden');
     fileInput.setAttribute('aria-hidden', 'true');
     fileInput.tabIndex = -1;
@@ -95,7 +100,7 @@ export const init = (courseid) => {
         }
 
         const ext = getExtension(file.name);
-        if (!ALLOWED_EXTENSIONS.includes(ext)) {
+        if (!extensions.includes(ext)) {
             await addToast(await getString('courseimageuploaderror', 'format_mtubebs'), {type: 'danger'});
             return;
         }
@@ -107,12 +112,16 @@ export const init = (courseid) => {
         });
 
         try {
-            const payload = await prepareUploadPayload(file, {
+            let payload = await prepareUploadPayload(file, {
                 maxEdge: MAX_EDGE,
                 onCompressError: async() => {
                     await addToast(await getString('courseimagecompressfallback', 'format_mtubebs'), {type: 'warning'});
                 },
             });
+            if (!extensions.includes(getExtension(payload.filename))) {
+                // Compression changed the type to one the site does not accept.
+                payload = {blob: file, filename: file.name};
+            }
             if (payload.blob.size > MAX_UPLOAD_BYTES) {
                 await addToast(await getString('courseimageuploaderror', 'format_mtubebs'), {type: 'danger'});
                 return;

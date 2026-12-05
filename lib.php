@@ -459,12 +459,42 @@ function format_mtubebs_inplace_editable($itemtype, $itemid, $newvalue) {
 }
 
 /**
- * Allowed extensions for course overview image uploads.
+ * File extensions accepted for the course image: the web image types that the site allows for course overview files.
  *
- * @return string[]
+ * @param int $courseid Course id.
+ * @return string[] Extensions with their leading dot, empty when the site allows no course overview files.
  */
-function format_mtubebs_course_image_allowed_extensions(): array {
-    return ['gif', 'jpe', 'jpeg', 'jpg', 'png', 'svg', 'svgz', 'webp'];
+function format_mtubebs_course_image_accepted_extensions(int $courseid): array {
+    global $CFG;
+    require_once($CFG->dirroot . '/course/lib.php');
+
+    $options = course_overviewfiles_options($courseid);
+    if ($options === null) {
+        return [];
+    }
+    $util = new \core_form\filetypes_util();
+    $accepted = $util->expand(['web_image']);
+    if ($options['accepted_types'] !== '*') {
+        $accepted = array_intersect($accepted, $util->expand($options['accepted_types']));
+    }
+    // The content of a gzipped SVG cannot be checked.
+    return array_values(array_diff($accepted, ['.svgz']));
+}
+
+/**
+ * Whether the content of an uploaded course image is of the type its file name says.
+ *
+ * @param string $filename File name.
+ * @param string $content File content.
+ * @return bool
+ */
+function format_mtubebs_course_image_content_matches(string $filename, string $content): bool {
+    $expected = mimeinfo('type', $filename);
+    $detected = (new \finfo(FILEINFO_MIME_TYPE))->buffer($content);
+    if ($expected === 'image/svg+xml') {
+        return in_array($detected, ['image/svg+xml', 'image/svg'], true);
+    }
+    return $detected === $expected;
 }
 
 /**
@@ -476,7 +506,6 @@ function format_mtubebs_course_image_allowed_extensions(): array {
 function format_mtubebs_get_course_overview_image_stored_file(int $courseid): ?stored_file {
     $context = context_course::instance($courseid);
     $fs = get_file_storage();
-    $allowed = format_mtubebs_course_image_allowed_extensions();
     $files = $fs->get_area_files($context->id, 'course', 'overviewfiles', 0, 'sortorder', false);
 
     foreach ($files as $file) {
@@ -484,8 +513,7 @@ function format_mtubebs_get_course_overview_image_stored_file(int $courseid): ?s
             continue;
         }
 
-        $extension = strtolower(pathinfo($file->get_filename(), PATHINFO_EXTENSION));
-        if (!in_array($extension, $allowed, true)) {
+        if (!file_mimetype_in_typegroup($file->get_mimetype(), 'web_image')) {
             continue;
         }
 
